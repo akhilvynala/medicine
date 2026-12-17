@@ -1,4 +1,4 @@
-# MediFind Pharmacy Locator
+  # MediFind Pharmacy Locator
 
 MediFind helps users find participating pharmacies that have recorded a medicine in stock. Search by medicine, brand, strength, or form and optionally filter by city, address, state, or postal code. Results show the pharmacy address, a map-directions link, phone number, listed price in INR, stock quantity, and last update time.
 
