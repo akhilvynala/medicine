@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pharmacy portal | MediFind</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/pharmacy.css}">
+</head>
+<body>
+<nav class="navbar app-navbar">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
+            <span class="brand-mark"><i class="fa-solid fa-capsules"></i></span>
+            <span>medi<span class="brand-accent">find</span></span>
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <a class="nav-manage" th:href="@{/}"><i class="fa-solid fa-magnifying-glass me-2"></i>Public search</a>
+            <form th:action="@{/logout}" method="post"><button class="logout-button" type="submit" aria-label="Sign out"><i class="fa-solid fa-arrow-right-from-bracket"></i></button></form>
+        </div>
+    </div>
+</nav>
+<main class="container manage-page">
+    <header class="manage-header">
+        <p class="eyebrow">PHARMACY INVENTORY PORTAL</p>
+        <h1>Keep local listings current.</h1>
+        <p>Update your pharmacy’s medicine stock and prices. Search results reflect the latest records you submit.</p>
+    </header>
+    <div th:if="${successMessage}" class="alert alert-success border-0 shadow-sm" role="status" th:text="${successMessage}"></div>
+
+    <div class="manage-grid">
+        <section class="manage-card">
+            <div class="manage-card-title"><span class="manage-icon"><i class="fa-solid fa-store"></i></span><div><p class="eyebrow">YOUR ACCOUNT</p><h2>Your pharmacy</h2></div></div>
+            <article class="owner-pharmacy" th:each="pharmacy : ${pharmacies}">
+                <h3 th:text="${pharmacy.name}">Pharmacy</h3>
+                <p><i class="fa-solid fa-location-dot me-2"></i><span th:text="${pharmacy.addressLine + ', ' + pharmacy.city + ', ' + pharmacy.state + ' ' + pharmacy.postalCode}">Address</span></p>
+                <a class="owner-phone" th:if="${pharmacy.phone != null}" th:href="${'tel:' + pharmacy.phone}" th:text="${pharmacy.phone}">Phone</a>
+            </article>
+        </section>
+        <section class="manage-card">
+            <div class="manage-card-title"><span class="manage-icon mint"><i class="fa-solid fa-boxes-stacked"></i></span><div><p class="eyebrow">AVAILABILITY &amp; PRICE</p><h2>Update medicine stock</h2></div></div>
+            <form th:action="@{/manage/stock}" th:object="${stockForm}" method="post">
+                <label class="form-label" for="stockPharmacy">Pharmacy</label>
+                <select class="form-select" th:classappend="${#fields.hasErrors('pharmacyId')} ? 'is-invalid'" id="stockPharmacy" th:field="*{pharmacyId}" required>
+                    <option value="">Select a pharmacy</option>
+                    <option th:each="pharmacy : ${pharmacies}" th:value="${pharmacy.id}" th:text="${pharmacy.name + ' · ' + pharmacy.city}">Pharmacy</option>
+                </select>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('pharmacyId')}" th:errors="*{pharmacyId}"></div>
+                <p class="form-hint" th:if="${#lists.isEmpty(pharmacies)}">No pharmacy is linked to this account. Contact support.</p>
+
+                <div class="row g-2 mt-1">
+                    <div class="col-12 col-sm-7">
+                        <label class="form-label" for="medicineName">Medicine / generic name</label>
+                        <input class="form-control" th:classappend="${#fields.hasErrors('medicineName')} ? 'is-invalid'" id="medicineName" th:field="*{medicineName}" placeholder="e.g. Paracetamol" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('medicineName')}" th:errors="*{medicineName}"></div>
+                    </div>
+                    <div class="col-12 col-sm-5">
+                        <label class="form-label" for="brand">Brand <span class="optional">(optional)</span></label>
+                        <input class="form-control" id="brand" th:field="*{brand}" placeholder="Generic">
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <label class="form-label" for="strength">Strength</label>
+                        <input class="form-control" th:classappend="${#fields.hasErrors('strength')} ? 'is-invalid'" id="strength" th:field="*{strength}" placeholder="500 mg" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('strength')}" th:errors="*{strength}"></div>
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <label class="form-label" for="dosageForm">Form</label>
+                        <select class="form-select" th:field="*{dosageForm}" id="dosageForm">
+                            <option value="Tablet">Tablet</option><option value="Capsule">Capsule</option><option value="Syrup">Syrup</option><option value="Cream">Cream</option><option value="Drops">Drops</option><option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-sm-4">
+                        <label class="form-label" for="quantity">Units in stock</label>
+                        <input class="form-control" th:classappend="${#fields.hasErrors('quantity')} ? 'is-invalid'" id="quantity" type="number" min="0" th:field="*{quantity}" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" for="price">Price per pack (INR)</label>
+                        <div class="input-group"><span class="input-group-text">₹</span><input class="form-control" th:classappend="${#fields.hasErrors('price')} ? 'is-invalid'" id="price" type="number" min="0" step="0.01" th:field="*{price}" placeholder="0.00" required></div>
+                        <div class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                    </div>
+                </div>
+                <button class="manage-submit mt-4" type="submit" th:disabled="${#lists.isEmpty(pharmacies)}"><i class="fa-solid fa-arrows-rotate me-2"></i>Save availability</button>
+                <p class="form-hint">Saving an existing medicine at this pharmacy updates its stock and price.</p>
+            </form>
+        </section>
+    </div>
+
+    <section class="manage-card inventory-table-card">
+        <div class="manage-card-title"><span class="manage-icon blue"><i class="fa-solid fa-list-check"></i></span><div><p class="eyebrow">LATEST RECORDS</p><h2>Inventory listings</h2></div></div>
+        <div class="table-responsive">
+            <table class="table align-middle inventory-table mb-0">
+                <thead><tr><th>Medicine</th><th>Pharmacy</th><th>Location</th><th>Stock</th><th>Price</th><th>Updated</th></tr></thead>
+                <tbody>
+                <tr th:each="item : ${inventory}">
+                    <td><strong th:text="${item.medicine.name}">Medicine</strong><small th:text="${item.medicine.brand + ' · ' + item.medicine.strength}">Generic · 500 mg</small></td>
+                    <td th:text="${item.pharmacy.name}">Pharmacy</td>
+                    <td th:text="${item.pharmacy.city + ', ' + item.pharmacy.state}">City</td>
+                    <td><span class="stock-tag" th:classappend="${item.quantity > 0 ? 'stock-on' : 'stock-out'}" th:text="${item.quantity > 0 ? item.quantity + ' units' : 'Out of stock'}">0 units</span></td>
+                    <td th:text="${'₹' + #numbers.formatDecimal(item.price, 1, 2)}">₹0.00</td>
+                    <td th:text="${#temporals.format(item.updatedAt, 'MMM d, yyyy h:mm a')}">Updated</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(inventory)}"><td colspan="6" class="table-empty">No inventory entered yet. Add a pharmacy and its medicine stock above.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <p class="admin-note"><i class="fa-solid fa-circle-info me-2"></i>Keep stock and prices accurate. Public search shows the last saved quantity and update time.</p>
+</main>
+</body>
+</html>
